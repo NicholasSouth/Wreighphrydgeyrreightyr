@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Wreighphrydgeyrreightyr Wi-Fi Setup</title>
+	<style>
+		:root {
+			--bg: #f5f7fa;
+			--card: #fff;
+			--text: #1c2430;
+			--muted: #6b7686;
+			--line: #dde3ea;
+			--accent: #0b7a75;
+			--accent-text: #fff;
+			--ok: #1a7f37;
+			--bad: #c62828;
+			--warn: #a15c00;
+		}
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--bg: #12171d;
+				--card: #1b222b;
+				--text: #e6ebf1;
+				--muted: #93a0b0;
+				--line: #2c3642;
+				--accent: #2bb3aa;
+				--accent-text: #06201e;
+				--ok: #4cc26a;
+				--bad: #ff7b72;
+				--warn: #e3a008;
+			}
+		}
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: 0;
+			background: var(--bg);
+			color: var(--text);
+			font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+		}
+		main {
+			max-width: 560px;
+			margin: 0 auto;
+			padding: 20px 16px 48px;
+		}
+		h1 {
+			font-size: 1.35rem;
+			margin: 8px 0 2px;
+		}
+		p.sub {
+			margin: 0 0 18px;
+			color: var(--muted);
+		}
+		.card {
+			background: var(--card);
+			border: 1px solid var(--line);
+			border-radius: 12px;
+			padding: 16px;
+			margin-bottom: 14px;
+		}
+		.card h2 {
+			font-size: .8rem;
+			letter-spacing: .06em;
+			text-transform: uppercase;
+			color: var(--muted);
+			margin: 0 0 12px;
+		}
+		button {
+			font: inherit;
+			border: 1px solid var(--line);
+			background: var(--card);
+			color: var(--text);
+			padding: 11px 14px;
+			border-radius: 9px;
+			cursor: pointer;
+		}
+		button.primary {
+			background: var(--accent);
+			color: var(--accent-text);
+			border-color: var(--accent);
+			font-weight: 600;
+		}
+		button:disabled {
+			opacity: .5;
+			cursor: default;
+		}
+		.row {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+		.row > button {
+			flex: 1 1 200px;
+		}
+		label {
+			display: block;
+			font-size: .85rem;
+			color: var(--muted);
+			margin: 12px 0 4px;
+		}
+		input {
+			width: 100%;
+			font: inherit;
+			padding: 11px;
+			border-radius: 9px;
+			border: 1px solid var(--line);
+			background: var(--bg);
+			color: var(--text);
+		}
+		.pw {
+			display: flex;
+			gap: 8px;
+		}
+		.pw button {
+			flex: 0 0 auto;
+		}
+		.hint {
+			font-size: .85rem;
+			color: var(--muted);
+			margin: 6px 0 0;
+		}
+		.status {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			gap: 4px 14px;
+			margin: 0;
+		}
+		.status dt {
+			color: var(--muted);
+		}
+		.status dd {
+			margin: 0;
+			word-break: break-all;
+		}
+		.badge {
+			display: inline-block;
+			padding: 2px 9px;
+			border-radius: 99px;
+			font-size: .82rem;
+			font-weight: 600;
+		}
+		.badge.ok {
+			background: color-mix(in srgb, var(--ok) 18%, transparent);
+			color: var(--ok);
+		}
+		.badge.bad {
+			background: color-mix(in srgb, var(--bad) 18%, transparent);
+			color: var(--bad);
+		}
+		ul.nets {
+			list-style: none;
+			padding: 0;
+			margin: 10px 0 0;
+		}
+		ul.nets li {
+			padding: 10px;
+			border: 1px solid var(--line);
+			border-radius: 9px;
+			margin-bottom: 6px;
+			cursor: pointer;
+			display: flex;
+			justify-content: space-between;
+			gap: 10px;
+		}
+		ul.nets li:hover {
+			border-color: var(--accent);
+		}
+		.banner {
+			padding: 11px 13px;
+			border-radius: 9px;
+			margin-top: 12px;
+			font-size: .95rem;
+			display: none;
+		}
+		.banner.show {
+			display: block;
+		}
+		.banner.ok {
+			background: color-mix(in srgb, var(--ok) 15%, transparent);
+			color: var(--ok);
+		}
+		.banner.bad {
+			background: color-mix(in srgb, var(--bad) 15%, transparent);
+			color: var(--bad);
+		}
+		.banner.info {
+			background: color-mix(in srgb, var(--warn) 15%, transparent);
+			color: var(--warn);
+		}
+		pre#log {
+			margin: 0;
+			max-height: 220px;
+			overflow: auto;
+			font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+			white-space: pre-wrap;
+			word-break: break-all;
+			color: var(--muted);
+		}
+		pre#log .tx {
+			color: var(--accent);
+		}
+		pre#log .rx {
+			color: var(--text);
+		}
+		.hidden {
+			display: none !important;
+		}
+		details summary {
+			cursor: pointer;
+			color: var(--muted);
+			font-size: .9rem;
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Wreighphrydgeyrreightyr Wi-Fi setup</h1>
+		<p class="sub">Change the fridge's Wi-Fi and server address without re-uploading the firmware.</p>
+
+		<section class="card" id="connectCard">
+			<h2>1. Connect to the fridge</h2>
+			<div class="row">
+				<button class="primary" id="btnBle">Bluetooth</button>
+				<button id="btnUsb">USB cable</button>
+			</div>
+			<div id="support" class="banner info"></div>
+			<label for="pin">Setup PIN (Bluetooth only)</label>
+			<input id="pin" value="1234" inputmode="numeric" autocomplete="off">
+			<p class="hint">Bluetooth is on for 5 minutes after the fridge powers up, whenever it has no Wi-Fi, or after holding the mute button for 3 seconds. USB is always available.</p>
+		</section>
+
+		<section class="card hidden" id="statusCard">
+			<h2>Fridge</h2>
+			<dl class="status">
+				<dt>Connection</dt><dd id="sConn"></dd>
+				<dt>Wi-Fi</dt><dd id="sWifi">–</dd>
+				<dt>Network</dt><dd id="sSsid">–</dd>
+				<dt>IP address</dt><dd id="sIp">–</dd>
+				<dt>Server</dt><dd id="sServer">–</dd>
+				<dt>Product key</dt><dd id="sKey">–</dd>
+				<dt>Reading</dt><dd id="sRead">–</dd>
+			</dl>
+			<div class="row" style="margin-top:12px">
+				<button id="btnStatus">Refresh</button>
+				<button id="btnDisc">Disconnect</button>
+			</div>
+		</section>
+
+		<section class="card hidden" id="wifiCard">
+			<h2>2. Wi-Fi, server and product key</h2>
+			<button id="btnScan">Scan for networks</button>
+			<ul class="nets" id="nets"></ul>
+
+			<label for="ssid">Wi-Fi name (2.4 GHz only)</label>
+			<input id="ssid" autocapitalize="off" autocomplete="off" spellcheck="false">
+			<label for="pass">Wi-Fi password</label>
+			<div class="pw">
+				<input id="pass" type="password" autocomplete="off">
+				<button id="btnShow" type="button">Show</button>
+			</div>
+			<label for="server">Laptop IP or server URL (optional)</label>
+			<input id="server" placeholder="192.168.43.100" autocapitalize="off" autocomplete="off" spellcheck="false">
+			<p class="hint">An IP such as 192.168.43.100 becomes http://192.168.43.100:8080/Wreighphrydgeyrreightyr/api/readings. Leave empty to keep the current server.</p>
+
+			<label for="pkey">Product key</label>
+			<input id="pkey" placeholder="FR-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40">
+			<p class="hint">Links this fridge to your account on the website. Leave empty to keep the current key.</p>
+
+			<button class="primary" id="btnApply" style="width:100%; margin-top:14px">Save and connect</button>
+			<div id="banner" class="banner"></div>
+		</section>
+
+		<section class="card">
+			<details><summary>Log</summary><pre id="log"></pre></details>
+		</section>
+	</main>
+
+	<script>
+		"use strict";
+		const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+		const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // we write here
+		const NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // we listen here
+
+		const $ = id => document.getElementById(id);
+		let transport = null; // { mode, send(text), close() }
+		let rxBuf = "";
+		let waiter = null;
+		let chain = Promise.resolve();
+		const status = {};
+
+		// UI helpers
+		function log(text, cls) {
+			const l = $("log");
+			const s = document.createElement("span");
+			if (cls) s.className = cls;
+			s.textContent = text + "\n";
+			l.appendChild(s);
+			l.scrollTop = l.scrollHeight;
+		}
+		function banner(text, kind) {
+			const b = $("banner");
+			b.textContent = text;
+			b.className = "banner show " + kind;
+		}
+		function support(text) {
+			const b = $("support");
+			b.textContent = text;
+			b.className = "banner info" + (text ? " show" : "");
+		}
+		function setConnected(on, mode) {
+			$("connectCard").classList.toggle("hidden", on);
+			$("statusCard").classList.toggle("hidden", !on);
+			$("wifiCard").classList.toggle("hidden", !on);
+			$("sConn").textContent = on ? (mode === "ble" ? "Bluetooth" : "USB cable") : "";
+			if (!on) {
+				transport = null;
+				rxBuf = "";
+				if (waiter) {
+					waiter.reject(new Error("Disconnected"));
+				}
+			}
+		}
+		function renderStatus() {
+			const up = status.wifi === "1";
+			$("sWifi").innerHTML = "";
+			const b = document.createElement("span");
+			b.className = "badge " + (up ? "ok" : "bad");
+			b.textContent = up ? "Connected" : "Not connected";
+			$("sWifi").appendChild(b);
+			$("sSsid").textContent = status.ssid || "(none saved)";
+			$("sIp").textContent = up ? (status.ip + "  (" + status.rssi + " dBm)") : "–";
+			$("sServer").textContent = status.server || "(not set)";
+			$("sKey").textContent = status.key ? status.key + " (" + (status.keystate || "unknown") + ")" : "(not set)";
+			const t = status.temp ? status.temp + " °C" : "probe error";
+			$("sRead").textContent = t + ", door " + (status.door || "?");
+		}
+
+		// Protocol
+		function feed(text) {
+			rxBuf += text;
+			let i;
+			while ((i = rxBuf.indexOf("\n")) >= 0) {
+				const line = rxBuf.slice(0, i).replace(/\r$/, "");
+				rxBuf = rxBuf.slice(i + 1);
+				if (line) handleLine(line);
+			}
+		}
+		function handleLine(line) {
+			if (!line.startsWith("@")) {
+				log(line);
+				return;
+			} // normal firmware debug output
+			log(line, "rx");
+			if (line.startsWith("@S ")) {
+				const kv = line.slice(3), eq = kv.indexOf("=");
+				status[kv.slice(0, eq)] = kv.slice(eq + 1);
+				renderStatus();
+			} else if (line.startsWith("@NET ")) {
+				const m = line.slice(5).match(/^(-?\d+) (.*)$/);
+				if (m) addNet(parseInt(m[1], 10), m[2]);
+			} else if (line.startsWith("@WIFI OK")) {
+				banner("Fridge is connected to Wi-Fi. " + line.slice(9), "ok");
+				send("STATUS").catch(() => {});
+			} else if (line.startsWith("@WIFI FAIL")) {
+				banner("Could not join the network: " + line.slice(11) + ". Check the details and try again.", "bad");
+			}
+			if (waiter && (line.startsWith("@OK") || line.startsWith("@ERR") || line.startsWith("@SCANDONE"))) {
+				line.startsWith("@ERR") ? waiter.reject(new Error(line.slice(5))) : waiter.resolve(line);
+			}
+		}
+		// Send one command and wait for the fridge's answer (one at a time).
+		function send(line, opts = {}) {
+			const run = () => new Promise(async (resolve, reject) => {
+				const t = setTimeout(() => {
+					waiter = null;
+					reject(new Error("No answer from the fridge"));
+				}, opts.timeout || 10000);
+				waiter = {
+					resolve: v => {
+						clearTimeout(t);
+						waiter = null;
+						resolve(v);
+					},
+					reject: e => {
+						clearTimeout(t);
+						waiter = null;
+						reject(e);
+					}
+				};
+				log("→ " + (opts.mask || line), "tx");
+				try {
+					await transport.send(line + "\n");
+				} catch (e) {
+					clearTimeout(t);
+					waiter = null;
+					reject(e);
+				}
+			});
+			chain = chain.then(run, run);
+			return chain;
+		}
+
+		// Bluetooth transport
+		async function connectBle() {
+			if (!navigator.bluetooth) throw new Error("This browser has no Web Bluetooth.");
+			const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }] });
+			const server = await dev.gatt.connect();
+			const svc = await server.getPrimaryService(NUS);
+			const rx = await svc.getCharacteristic(NUS_RX);
+			const tx = await svc.getCharacteristic(NUS_TX);
+			const dec = new TextDecoder();
+			tx.addEventListener("characteristicvaluechanged", e => feed(dec.decode(e.target.value)));
+			await tx.startNotifications();
+			dev.addEventListener("gattserverdisconnected", () => {
+				log("Bluetooth disconnected");
+				setConnected(false);
+			});
+			const enc = new TextEncoder();
+			transport = {
+				mode: "ble",
+				async send(text) {
+					const bytes = enc.encode(text);
+					for (let i = 0; i < bytes.length; i += 20) { // default BLE payload is 20 bytes
+						const chunk = bytes.slice(i, i + 20);
+						await (rx.writeValueWithResponse ? rx.writeValueWithResponse(chunk) : rx.writeValue(chunk));
+					}
+				},
+				async close() {
+					if (dev.gatt.connected) dev.gatt.disconnect();
+				}
+			};
+			setConnected(true, "ble");
+			await send("AUTH=" + $("pin").value, { mask: "AUTH=••••" });
+		}
+
+		// USB (Web Serial) transport
+		async function connectUsb() {
+			if (!navigator.serial) throw new Error("This browser has no Web Serial.");
+			const port = await navigator.serial.requestPort();
+			await port.open({ baudRate: 115200 });
+			const writer = port.writable.getWriter();
+			const reader = port.readable.getReader();
+			const dec = new TextDecoder(), enc = new TextEncoder();
+			let closing = false;
+			const loop = (async () => {
+				try {
+					while (true) {
+						const { value, done } = await reader.read();
+						if (done) break;
+						feed(dec.decode(value, { stream: true }));
+					}
+				} catch (e) {
+					if (!closing) log("USB read error: " + e.message);
+				}
+				if (!closing) {
+					log("USB disconnected");
+					setConnected(false);
+				}
+			})();
+			transport = {
+				mode: "usb",
+				async send(text) {
+					await writer.write(enc.encode(text));
+				},
+				async close() {
+					closing = true;
+					try {
+						await reader.cancel();
+					} catch (e) {}
+					await loop;
+					try {
+						writer.releaseLock();
+						reader.releaseLock();
+						await port.close();
+					} catch (e) {}
+				}
+			};
+			setConnected(true, "usb");
+			banner("Opening the port restarts the board. Waiting 3 seconds...", "info");
+			await new Promise(r => setTimeout(r, 3000));
+			$("banner").className = "banner";
+		}
+
+		// Actions
+		async function start(fn) {
+			support("");
+			try {
+				await fn();
+				await send("STATUS");
+			} catch (e) {
+				if (e.name === "NotFoundError") return; // user closed the picker
+				let msg = e.message || String(e);
+				if (/Failed to open serial port|busy/i.test(msg)) msg += " Close the Arduino IDE Serial Monitor and try again.";
+				if (transport) {
+					try {
+						await transport.close();
+					} catch (_) {}
+					setConnected(false);
+				}
+				support(msg);
+			}
+		}
+
+		const nets = new Map();
+		function addNet(rssi, name) {
+			if (!nets.has(name) || nets.get(name) < rssi) nets.set(name, rssi);
+		}
+		function showNets() {
+			const ul = $("nets");
+			ul.innerHTML = "";
+			[...nets.entries()].sort((a, b) => b[1] - a[1]).forEach(([name, rssi]) => {
+				const li = document.createElement("li");
+				const a = document.createElement("span");
+				a.textContent = name;
+				const b = document.createElement("span");
+				b.textContent = rssi + " dBm";
+				b.style.color = "var(--muted)";
+				li.append(a, b);
+				li.onclick = () => {
+					$("ssid").value = name;
+					$("pass").focus();
+				};
+				ul.appendChild(li);
+			});
+			if (!nets.size) ul.innerHTML = "<li>No 2.4 GHz networks found</li>";
+		}
+
+		$("btnBle").onclick = () => start(connectBle);
+		$("btnUsb").onclick = () => start(connectUsb);
+		$("btnStatus").onclick = () => send("STATUS").catch(e => banner(e.message, "bad"));
+		$("btnDisc").onclick = async () => {
+			if (transport) await transport.close();
+			setConnected(false);
+		};
+		$("btnShow").onclick = () => {
+			const p = $("pass");
+			const show = p.type === "password";
+			p.type = show ? "text" : "password";
+			$("btnShow").textContent = show ? "Hide" : "Show";
+		};
+		$("btnScan").onclick = async () => {
+			nets.clear();
+			$("nets").innerHTML = "<li>Scanning...</li>";
+			$("btnScan").disabled = true;
+			try {
+				await send("SCAN", { timeout: 20000 });
+				showNets();
+			} catch (e) {
+				$("nets").innerHTML = "";
+				banner(e.message, "bad");
+			}
+			$("btnScan").disabled = false;
+		};
+		$("btnApply").onclick = async () => {
+			const ssid = $("ssid").value, pass = $("pass").value, server = $("server").value.trim(), pkey = $("pkey").value.trim();
+			if (!ssid && !pass && !server && !pkey) {
+				banner("Enter a Wi-Fi name, a server or a product key first.", "bad");
+				return;
+			}
+			$("btnApply").disabled = true;
+			try {
+				if (ssid) await send("SSID=" + ssid);
+				if (pass || ssid) await send("PASS=" + pass, { mask: "PASS=••••••" });
+				if (server) await send("SERVER=" + server);
+				if (pkey) await send("KEY=" + pkey, { mask: "KEY=••••" });
+				await send("APPLY");
+				banner(ssid ? "Saved. Waiting for the fridge to join the network (up to 20 s)..." : "Saved.", "info");
+				if (!ssid) send("STATUS").catch(() => {});
+			} catch (e) {
+				banner(e.message, "bad");
+			}
+			$("btnApply").disabled = false;
+		};
+
+		// Browser support
+		(function checkSupport() {
+			const hasBle = !!navigator.bluetooth, hasUsb = !!navigator.serial;
+			$("btnBle").disabled = !hasBle;
+			$("btnUsb").disabled = !hasUsb;
+			const notes = [];
+			if (!hasBle) notes.push("Bluetooth needs Chrome or Edge (Android, Windows, macOS, Linux). On iPhone use the free Bluefy browser.");
+			if (!hasUsb) notes.push("USB needs Chrome or Edge on a computer. On a phone use Bluetooth, or a serial terminal app.");
+			if ((hasBle || hasUsb) && !window.isSecureContext) notes.push("This page must be opened from https:// or http://localhost for Bluetooth and USB to work.");
+			if (notes.length) support(notes.join(" "));
+		})();
+	</script>
+</body>
+</html>

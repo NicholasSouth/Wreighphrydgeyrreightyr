@@ -1,0 +1,42 @@
+package util;
+
+/** All settings in one place (SQL Server). Change the database login and password here. */
+public final class Config {
+    private Config() {}
+
+    // Database
+    public static final String DB_DRIVER = prop("fridge.db.driver", "com.microsoft.sqlserver.jdbc.SQLServerDriver");
+    public static final String DB_URL = prop("fridge.db.url",
+            "jdbc:sqlserver://localhost:1433;databaseName=Wreighphrydgeyrreightyr"
+          + ";encrypt=true;trustServerCertificate=true");
+    public static final String DB_USER = prop("fridge.db.user", "YOUR_USERNAME");
+    public static final String DB_PASS = prop("fridge.db.pass", "YOUR_PASSWORD");
+
+    // Email (SMTP) for verification codes
+    // Leave SMTP_PASS as CHANGE_ME while testing: the code is then printed in the Tomcat/Eclipse console instead of emailed.
+    public static final String SMTP_HOST = prop("fridge.smtp.host", "smtp.gmail.com");
+    public static final int SMTP_PORT = Integer.parseInt(prop("fridge.smtp.port", "587"));
+    public static final String SMTP_USER = prop("fridge.smtp.user", "YOUR_EMAIL");
+    public static final String SMTP_PASS = prop("fridge.smtp.pass", "YOUR_EMAIL_APP_PASSWORD");
+    public static final String MAIL_FROM = prop("fridge.mail.from", SMTP_USER);
+
+    // Accounts
+    public static final int CODE_MINUTES = 15;          // a verification code works this long
+    public static final int CODE_MAX_ATTEMPTS = 5;      // wrong guesses allowed per code
+    public static final int RESEND_AFTER_SEC = 60;      // minimum time between two emails
+    public static final int MAX_FAILED_LOGINS = 5;      // wrong passwords before the account is locked
+    public static final int LOCK_MINUTES = 10;
+
+    // Rules (same values as the ESP32 firmware)
+    public static final double TEMP_LIMIT_C = 8.0;       // warning above this temperature
+    public static final int TEMP_ALARM_AFTER_SEC = 60;   // ...if it stays high this long
+    public static final int DOOR_ALARM_AFTER_SEC = 60;   // door open this long
+    public static final int EXPIRING_DAYS = 3;           // "expiring soon" window
+    public static final int OFFLINE_AFTER_SEC = 20;      // no data for this long = ESP32 offline
+    public static final int KEEP_READINGS_DAYS = 30;     // older sensor rows are deleted
+
+    private static String prop(String key, String fallback) {
+        String v = System.getProperty(key);
+        return v != null ? v : fallback;
+    }
+}
